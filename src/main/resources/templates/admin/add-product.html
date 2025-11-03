@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Thêm sản phẩm</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, #1c2526 0%, #2c3e50 100%) !important;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .navbar-brand {
+            font-weight: 600;
+            color: #ffffff !important;
+            font-size: 1.5rem;
+        }
+        .navbar-brand i {
+            margin-right: 8px;
+            color: #00ddeb;
+        }
+        .nav-link {
+            color: #d1d4d9 !important;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #00ddeb !important;
+        }
+        .btn-outline-light {
+            border-color: #00ddeb;
+            color: #00ddeb;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-light:hover {
+            background-color: #00ddeb;
+            color: #1c2526;
+        }
+
+        /* Nội dung chính */
+        .container.mt-5 {
+            flex: 1;
+        }
+        h1.mb-4 {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            position: relative;
+        }
+        h1.mb-4::after {
+            content: '';
+            width: 80px;
+            height: 4px;
+            background: #00ddeb;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Form thêm sản phẩm */
+        .add-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .add-form .form-control, .add-form .form-select {
+            border-radius: 10px;
+            border: 1px solid #2c3e50;
+            padding: 10px;
+            font-size: 0.95rem;
+        }
+        .add-form .form-label {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+        .add-form .btn-primary {
+            background: linear-gradient(90deg, #00ddeb 0%, #00a3b1 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+        .add-form .btn-primary:hover {
+            background: linear-gradient(90deg, #00a3b1 0%, #00ddeb 100%);
+        }
+        .add-form .btn-secondary {
+            background: #6c757d;
+            border: none;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+        .add-form .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: #d1d4d9;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        footer p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Thanh điều hướng -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index"><i class="fas fa-store"></i> Hệ thống quản lý cửa hàng điện tử</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/admin/products}"><i class="fas fa-box me-1"></i> Quản lý sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/don-hang}"><i class="fas fa-shopping-cart me-1"></i> Quản lý đơn hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/loai-san-pham}"><i class="fas fa-tags me-1"></i> Quản lý loại sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/nguoi-dung}"><i class="fas fa-users me-1"></i> Quản lý người dùng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/thong-ke}"><i class="fas fa-chart-line me-1"></i> Thống kê</a>
+                    </li>
+                </ul>
+                <a th:href="@{/login}" class="btn btn-outline-light"><i class="fas fa-sign-out-alt me-1"></i> Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <div class="container mt-5">
+        <h1 class="mb-4">Thêm sản phẩm</h1>
+        <form th:action="@{/admin/products/add}" th:object="${sanPham}" method="post" class="add-form">
+            <div class="mb-3">
+                <label for="maSP" class="form-label">Mã sản phẩm</label>
+                <input type="text" class="form-control" id="maSP" th:field="*{maSP}" readonly placeholder="Tự động tạo">
+            </div>
+            <div class="mb-3">
+                <label for="tenSP" class="form-label">Tên sản phẩm</label>
+                <input type="text" class="form-control" id="tenSP" th:field="*{tenSP}" required>
+            </div>
+            <div class="mb-3">
+                <label for="loaiSanPham" class="form-label">Loại sản phẩm</label>
+                <select class="form-select" id="loaiSanPham" th:field="*{loaiSanPham.maLoaiSP}" required>
+                    <option th:each="loai : ${loaiSanPhams}" th:value="${loai.maLoaiSP}" th:text="${loai.tenLoaiSP}"></option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="hinhAnh" class="form-label">Hình ảnh</label>
+                <input type="url" class="form-control" id="hinhAnh" th:field="*{hinhAnh}" placeholder="Nhập URL hình ảnh" required>
+            </div>
+            <div class="mb-3">
+                <label for="donGia" class="form-label">Đơn giá</label>
+                <input type="number" class="form-control" id="donGia" th:field="*{donGia}" step="0.01" required>
+            </div>
+            <div class="mb-3">
+                <label for="soLuong" class="form-label">Số lượng</label>
+                <input type="number" class="form-control" id="soLuong" th:field="*{soLuong}" required>
+            </div>
+            <div class="mb-3">
+                <label for="km" class="form-label">Khuyến mãi (%)</label>
+                <input type="text" class="form-control" id="km" th:field="*{km}" placeholder="Nhập phần trăm khuyến mãi">
+            </div>
+            <div class="mb-3">
+                <label for="giaSauKM" class="form-label">Giá sau khuyến mãi</label>
+                <input type="number" class="form-control" id="giaSauKM" th:field="*{giaSauKM}" step="0.01" readonly>
+            </div>
+            <div class="mb-3">
+                <label for="moTa" class="form-label">Mô tả</label>
+                <textarea class="form-control" id="moTa" th:field="*{moTa}"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="trangThai" class="form-label">Trạng thái</label>
+                <select class="form-select" id="trangThai" th:field="*{trangThai}" required>
+                    <option value="Còn hàng">Còn hàng</option>
+                    <option value="Hết hàng">Hết hàng</option>
+                </select>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Thêm sản phẩm</button>
+                <a th:href="@{/admin/products}" class="btn btn-secondary"><i class="fas fa-times me-1"></i> Hủy</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 Hệ thống quản lý cửa hàng điện tử. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Lấy các phần tử input
+        const donGiaInput = document.getElementById('donGia');
+        const kmInput = document.getElementById('km');
+        const giaSauKMInput = document.getElementById('giaSauKM');
+
+        // Hàm tính giá sau khuyến mãi
+        function calculateGiaSauKM() {
+            const donGia = parseFloat(donGiaInput.value) || 0;
+            let km = kmInput.value.trim();
+            
+            // Loại bỏ ký tự '%' nếu có
+            km = km.replace('%', '');
+            const discountPercent = parseFloat(km) || 0;
+
+            // Tính giá sau khuyến mãi
+            if (donGia > 0 && discountPercent >= 0 && discountPercent <= 100) {
+                const giaSauKM = donGia * (1 - discountPercent / 100);
+                giaSauKMInput.value = giaSauKM.toFixed(2); // Làm tròn 2 chữ số thập phân
+            } else {
+                giaSauKMInput.value = donGia.toFixed(2); // Nếu không có khuyến mãi, giữ nguyên đơn giá
+            }
+        }
+
+        // Gắn sự kiện input cho donGia và km
+        donGiaInput.addEventListener('input', calculateGiaSauKM);
+        kmInput.addEventListener('input', calculateGiaSauKM);
+
+        // Tính giá sau khuyến mãi khi tải trang nếu có giá trị ban đầu
+        window.addEventListener('load', calculateGiaSauKM);
+    </script>
+</body>
+</html>

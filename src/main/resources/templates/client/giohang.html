@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Giỏ Hàng</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+		/* Updated to light brown color scheme */
+		        body {
+		            background: linear-gradient(180deg, #f5f0e1 0%, #e6d8b7 100%);
+		            font-family: 'Inter', sans-serif;
+		            margin: 0;
+		            line-height: 1.6;
+		            color: #2c2a25;
+		        }
+
+		        /* Navbar with light brown colors */
+		        .navbar {
+		            background: linear-gradient(90deg, #8B6F47, #A68A64);
+		            padding: 15px 20px;
+		            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+		            position: sticky;
+		            top: 0;
+		            z-index: 1000;
+		        }
+		        .navbar .container-fluid {
+		            display: flex;
+		            align-items: center;
+		            justify-content: space-between;
+		            flex-wrap: nowrap;
+		        }
+		        .navbar-brand img {
+		            width: 60px;
+		            border-radius: 50%;
+		            transition: transform 0.4s ease;
+		            border: 2px solid #fff;
+		        }
+		        .navbar-brand img:hover {
+		            transform: rotate(360deg) scale(1.15);
+		        }
+		        .navbar .nav-link {
+		            color: #fff;
+		            font-weight: 600;
+		            font-size: 1.05em;
+		            margin: 0 20px;
+		            transition: all 0.3s ease;
+		            text-decoration: none;
+		            position: relative;
+		        }
+		        .navbar .nav-link::after {
+		            content: '';
+		            position: absolute;
+		            width: 0;
+		            height: 2px;
+		            bottom: -4px;
+		            left: 0;
+		            background-color: #D97706;
+		            transition: width 0.3s ease;
+		        }
+		        .navbar .nav-link:hover::after {
+		            width: 100%;
+		        }
+		        .navbar .nav-link:hover {
+		            color: #D97706;
+		        }
+		        .navbar .form-search {
+		            display: flex;
+		            align-items: center;
+		            flex-grow: 1;
+		            max-width: 450px;
+		            margin: 0 30px;
+		        }
+		        .navbar .form-control {
+		            border-radius: 25px 0 0 25px;
+		            border: none;
+		            padding: 10px 20px;
+		            background: rgba(255, 255, 255, 0.95);
+		            transition: all 0.3s ease;
+		            width: 100%;
+		            font-size: 1em;
+		        }
+		        .navbar .form-control:focus {
+		            background: #fff;
+		            box-shadow: 0 0 10px rgba(139, 111, 71, 0.5);
+		            outline: none;
+		        }
+		        .navbar .btn-search {
+		            border-radius: 0 25px 25px 0;
+		            padding: 10px 20px;
+		            background: #D97706;
+		            border: none;
+		            color: #fff;
+		            transition: all 0.3s ease;
+		        }
+		        .navbar .btn-search:hover {
+		            background: #B45309;
+		            transform: scale(1.05);
+		        }
+		        .navbar .nav-menu {
+		            display: flex;
+		            align-items: center;
+		            gap: 20px;
+		        }
+		        .navbar .nav-menu .menu {
+		            display: flex;
+		            align-items: center;
+		            gap: 20px;
+		        }
+		        .navbar .nav-menu .menu a {
+		            text-decoration: none;
+		            color: #fff;
+		            font-weight: 600;
+		            font-size: 1.05em;
+		            transition: color 0.3s ease;
+		        }
+		        .navbar .nav-menu .menu a:hover {
+		            color: #D97706;
+		        }
+		        .navbar .nav-icon {
+		            font-size: 1.3em;
+		            margin-right: 5px;
+		        }
+		        .icon {
+		            position: relative;
+		            display: flex;
+		            align-items: center;
+		            gap: 5px;
+		        }
+		        .account {
+		            position: relative;
+		        }
+		        .dropdown-menu {
+		            display: none;
+		            position: absolute;
+		            background-color: #fff;
+		            min-width: 180px;
+		            box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+		            z-index: 1001;
+		            border-radius: 8px;
+		            top: 100%;
+		            right: 0;
+		            padding: 10px 0;
+		            opacity: 0;
+		            transition: opacity 0.2s ease, transform 0.2s ease;
+		            transform: translateY(10px);
+		        }
+		        .account:hover .dropdown-menu {
+		            display: block;
+		            opacity: 1;
+		            transform: translateY(0);
+		        }
+		        .dropdown-menu a {
+		            color: #2c2a25;
+		            padding: 12px 20px;
+		            text-decoration: none;
+		            display: block;
+		            font-size: 0.95em;
+		            transition: background 0.2s ease;
+		        }
+		        .dropdown-menu a:hover {
+		            background-color: #f1f5f9;
+		        }
+		        .badge {
+		            background-color: #dc2626;
+		            color: white;
+		            padding: 2px 6px;
+		            border-radius: 50%;
+		            font-size: 0.75em;
+		            position: absolute;
+		            top: -5px;
+		            right: -10px;
+		            line-height: 1;
+		            min-width: 16px;
+		            text-align: center;
+		        }
+		        @media (max-width: 768px) {
+		            .navbar .container-fluid {
+		                flex-wrap: wrap;
+		            }
+		            .navbar .form-search {
+		                margin: 15px 0;
+		                max-width: 100%;
+		            }
+		            .navbar .nav-menu {
+		                gap: 15px;
+		                flex-direction: column;
+		            }
+		            .navbar .nav-menu .menu {
+		                flex-direction: row;
+		            }
+		            .navbar .nav-link {
+		                margin: 0 12px;
+		                font-size: 0.95em;
+		            }
+		        }
+
+        /* Cart container */
+        .cart-container {
+            max-width: 1400px;
+            margin: 60px auto;
+            padding: 40px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .cart-container h2 {
+            font-size: 2em;
+            color: #8B6F47;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+        .cart-container h2::after {
+            content: '';
+            width: 80px;
+            height: 3px;
+            background: #A68A64;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+		.cart-table {
+		    border: 1px solid #A68A64;
+		    border-radius: 10px;
+		    overflow: hidden;
+		    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		    background: #fff;
+		}
+		.cart-table thead th {
+		    background: linear-gradient(45deg, #A68A64, #8B6F47) !important;
+		    color: white !important;
+		    font-weight: 600;
+		    font-size: 1.1em;
+		    text-align: center;
+		    padding: 15px;
+		    border: 1px solid #A68A64;
+		    text-transform: uppercase;
+		    letter-spacing: 0.5px;
+		}
+		.cart-table tbody td {
+		    vertical-align: middle;
+		    text-align: center;
+		    padding: 15px;
+		    border: 1px solid #A68A64;
+		    font-size: 1em;
+		    color: #333;
+		}
+        .cart-table tbody tr:nth-child(even) {
+            background-color: #f8fcf9;
+        }
+        .cart-table tbody tr:hover {
+            background-color: #e6f3ea;
+            transition: background-color 0.3s ease;
+        }
+        .cart-table tbody td img {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .quantity button {
+            background: linear-gradient(45deg, #A68A64, #8B6F47);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+        .quantity button:hover {
+            background: linear-gradient(45deg, #A68A64, #8B6F47);
+            transform: scale(1.1);
+        }
+        .quantity span {
+            font-weight: 500;
+            color: #333;
+        }
+        .btn-outline-danger {
+            color: #dc3545;
+            border-color: #dc3545;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-danger:hover {
+            background: linear-gradient(45deg, #dc3545, #e4606d);
+            color: white;
+            transform: translateY(-1px);
+        }
+		.btn-danger {
+		    background: linear-gradient(45deg, #A68A64, #8B6F47);
+		    border-color: #A68A64;
+		    border-radius: 6px;
+		    font-weight: 500;
+		    transition: all 0.3s ease;
+		}
+		.btn-danger:hover {
+		    background: linear-gradient(45deg, #8B6F47, #6B4E31);
+		    border-color: #8B6F47;
+		    transform: translateY(-1px);
+		}
+		.total-amount {
+		    margin-bottom: 15px;
+		    font-size: 1.3em;
+		    font-weight: 600;
+		    color: #A68A64;
+		}
+        @media (max-width: 992px) {
+            .cart-container {
+                padding: 30px;
+                margin: 40px auto;
+            }
+            .cart-table th, .cart-table td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+            .cart-table td img {
+                width: 80px;
+                height: 80px;
+            }
+        }
+        @media (max-width: 576px) {
+            .cart-container {
+                padding: 20px;
+                margin: 30px auto;
+            }
+            .cart-container h2 {
+                font-size: 1.6em;
+            }
+            .cart-table th, .cart-table td {
+                padding: 8px;
+                font-size: 0.85em;
+            }
+            .quantity button {
+                padding: 6px 10px;
+            }
+            .btn-outline-danger, .btn-danger {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+        }
+		
+		footer {
+						            background: linear-gradient(90deg, #8B6F47, #A68A64);
+						            color: #fff;
+						            padding: 60px 0 30px;
+						            margin-top: 80px;
+						        }
+						        .footer-container {
+						            max-width: 1400px;
+						            margin: 0 auto;
+						            padding: 0 20px;
+						            display: grid;
+						            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+						            gap: 40px;
+						        }
+						        .footer-section h4 {
+						            font-size: 1.3em;
+						            font-weight: 700;
+						            margin-bottom: 20px;
+						            text-transform: uppercase;
+						            letter-spacing: 1px;
+						        }
+						        .footer-section p, .footer-section a {
+						            color: #e5e7eb;
+						            font-size: 0.95em;
+						            margin-bottom: 10px;
+						            text-decoration: none;
+						            transition: color 0.3s ease;
+						        }
+						        .footer-section a:hover {
+						            color: #D97706;
+						        }
+						        .footer-section .social-icons {
+						            display: flex;
+						            gap: 15px;
+						        }
+						        .footer-section .social-icons a {
+						            font-size: 1.5em;
+						            color: #fff;
+						            transition: color 0.3s ease, transform 0.3s ease;
+						        }
+						        .footer-section .social-icons a:hover {
+						            color: #D97706;
+						            transform: scale(1.2);
+						        }
+						        .footer-bottom {
+						            text-align: center;
+						            padding-top: 30px;
+						            border-top: 1px solid rgba(255, 255, 255, 0.2);
+						            margin-top: 40px;
+						            font-size: 0.9em;
+						            color: #e5e7eb;
+						        }
+						        @media (max-width: 768px) {
+						            .footer-container {
+						                grid-template-columns: 1fr;
+						                text-align: center;
+						            }
+						            .footer-section .social-icons {
+						                justify-content: center;
+						            }
+						        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/client/home}">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuUzRvSgDdD3ucxbHjDcS274Nh9VJyFU6xL7eUiKG5PB579bWGolTK7m8N7Qz3Ur6lcgA&usqp=CAU" alt="Logo">
+            </a>
+            <form class="form-search" role="search" th:action="@{/client/sanpham}" method="get">
+                <input type="text" class="form-control" name="search" th:value="${keyword}" placeholder="Tìm kiếm sản phẩm..." required>
+                <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="nav-menu">
+				<a th:href="@{/client/home}" class="nav-link">Trang chủ</a>
+                <a th:href="@{/client/sanpham}" class="nav-link">Sản phẩm</a>
+                <a th:href="@{/client/donhang}" class="nav-link">Đơn mua</a>
+                <div class="menu">
+                    <div class="icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <a th:href="@{/client/giohang}">Giỏ hàng</a>
+                        <span class="badge" th:text="${gioHangs != null ? gioHangs.size() : 0}">0</span>
+                    </div>
+                    <div class="icon account">
+                        <i class="fas fa-user"></i>
+                        <a th:href="@{/client/taikhoan}" th:text="${session.nguoiDung != null ? session.nguoiDung.hoTen : 'Tài khoản'}">Tài khoản</a>
+                        <div class="dropdown-menu">
+                            <a th:href="@{/client/taikhoan}" th:if="${session.nguoiDung != null}">Thông tin cá nhân</a>
+                            <a th:href="@{/login}" th:if="${session.nguoiDung == null}">Đăng nhập</a>
+                            <a th:href="@{/login}" th:if="${session.nguoiDung != null}">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Giỏ hàng -->
+    <div class="container mt-5">
+        <h2 class="text-center mb-4" style="color: #8B6F47; font-weight: bold;">Giỏ hàng của bạn</h2>
+        <div class="cart-container">
+            <div class="table-responsive">
+                <table class="table cart-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><input type="checkbox" id="selectAll" class="form-check-input"></th>
+                            <th scope="col">Tên sản phẩm</th>
+                            <th scope="col">Hình ảnh</th>
+                            <th scope="col">Đơn giá</th>
+                            <th scope="col">Số lượng</th>
+                            <th scope="col">Số tiền</th>
+                            <th scope="col">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="gh : ${gioHangs}">
+                            <td><input type="checkbox" class="form-check-input cart-item" th:value="${gh.maGH}" name="selectedItems"></td>
+                            <td th:text="${gh.sanPham.tenSP}" style="vertical-align: middle;">Tên sản phẩm</td>
+                            <td>
+                                <img th:src="${gh.sanPham.hinhAnh}" alt="Hình ảnh sản phẩm" style="width: 100px; height: 100px; border-radius: 8px; object-fit: cover; border: 1px solid #ddd; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);">
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(gh.donGia, 0, 'COMMA', 0, 'POINT')} + ' VND'" style="vertical-align: middle;">Đơn giá</td>
+                            <td style="vertical-align: middle;">
+                                <div class="quantity d-flex align-items-center justify-content-center">
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            th:data-ghid="${gh.maGH}" 
+                                            th:data-qtychange="'-1'"
+                                            onclick="updateQuantity(this.getAttribute('data-ghid'), this.getAttribute('data-qtychange'))">-</button>
+                                    <span class="mx-2" th:text="${gh.soLuong}" style="min-width: 40px; text-align: center;">1</span>
+                                    <button class="btn btn-sm btn-outline-danger" 
+                                            th:data-ghid="${gh.maGH}" 
+                                            th:data-qtychange="'+1'"
+                                            onclick="updateQuantity(this.getAttribute('data-ghid'), this.getAttribute('data-qtychange'))">+</button>
+                                </div>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(gh.donGia * gh.soLuong, 0, 'COMMA', 0, 'POINT')} + ' VND'" style="vertical-align: middle;">Số tiền</td>
+                            <td style="vertical-align: middle;">
+                                <a th:href="@{/client/giohang/delete/{maGH}(maGH=${gh.maGH})}" class="btn btn-danger btn-sm">Xóa</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="text-end mt-4">
+                <p class="total-amount">
+                    Tổng tiền: 
+                    <span th:with="totalAmount=${#aggregates.sum(gioHangs.![donGia * soLuong])}"
+                          th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</span>
+                </p>
+                <a th:href="@{/client/giohang/clear}" class="btn btn-outline-danger me-2">Xóa toàn bộ giỏ hàng</a>
+                <form th:action="@{/client/dathang}" method="post" id="checkoutForm">
+                    <button type="submit" class="btn btn-danger" onclick="return validateCheckout()">Thanh toán</button>
+                </form>
+            </div>
+        </div>
+        <div th:if="${gioHangs == null or gioHangs.isEmpty()}" class="text-center mt-5">
+            <p style="color: #666;">Giỏ hàng của bạn đang trống.</p>
+        </div>
+    </div>
+
+	<!-- Footer -->
+			    <footer>
+			        <div class="footer-container">
+			            <div class="footer-section">
+			                <h4>Về chúng tôi</h4>
+			                <p>Chào mừng bạn đến với cửa hàng của chúng tôi! Chúng tôi cung cấp các sản phẩm chất lượng cao với giá cả hợp lý.</p>
+			            </div>
+			            <div class="footer-section">
+			                <h4>Liên kết nhanh</h4>
+			                <a th:href="@{/client/sanpham}">Sản phẩm</a>
+			                <a th:href="@{/client/donhang}">Đơn mua</a>
+			                <a th:href="@{/client/giohang}">Giỏ hàng</a>
+			                <a th:href="@{/client/taikhoan}">Tài khoản</a>
+			            </div>
+			            <div class="footer-section">
+			                <h4>Liên hệ</h4>
+			                <p>Email: support@shop.com</p>
+			                <p>Hotline: 0123 456 789</p>
+			                <p>Địa chỉ: 123 Đường ABC, TP. Hồ Chí Minh</p>
+			            </div>
+			            <div class="footer-section">
+			                <h4>Theo dõi chúng tôi</h4>
+			                <div class="social-icons">
+			                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+			                    <a href="#"><i class="fab fa-instagram"></i></a>
+			                    <a href="#"><i class="fab fa-twitter"></i></a>
+			                    <a href="#"><i class="fab fa-youtube"></i></a>
+			                </div>
+			            </div>
+			        </div>
+			        <div class="footer-bottom">
+			            <p>© 2025 Shop Online. All Rights Reserved.</p>
+			        </div>
+			    </footer>
+				
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function validateCheckout() {
+            const selectedItems = document.querySelectorAll('.cart-item:checked');
+            if (selectedItems.length === 0) {
+                alert('Vui lòng chọn ít nhất một sản phẩm để thanh toán.');
+                return false;
+            }
+            
+            const form = document.getElementById('checkoutForm');
+            // Xóa các input ẩn có name 'selectedItems' để tránh trùng lặp
+            form.querySelectorAll('input[name="selectedItems"]').forEach(input => input.remove());
+            
+            // Thêm input ẩn cho mỗi sản phẩm được chọn
+            selectedItems.forEach(item => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'selectedItems';
+                input.value = item.value;
+                form.appendChild(input);
+            });
+            
+            return true;
+        }
+            
+        function updateQuantity(maGH, change) {
+            fetch('/client/giohang/update/' + maGH + '/' + change, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    [document.querySelector('meta[name="_csrf_header"]').content]: document.querySelector('meta[name="_csrf"]').content
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Cập nhật số lượng thất bại: ' + data.message);
+                }
+            })
+            .catch(error => {
+                alert('Lỗi khi cập nhật số lượng: ' + error);
+            });
+        }
+
+        document.getElementById('selectAll').addEventListener('change', function() {
+            document.querySelectorAll('.cart-item').forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+    </script>
+</body>
+</html>

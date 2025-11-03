@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Chủ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* Updated to light brown color scheme */
+        body {
+            background: linear-gradient(180deg, #f5f0e1 0%, #e6d8b7 100%);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            color: #2c2a25;
+        }
+
+        /* Navbar with light brown colors */
+        .navbar {
+            background: linear-gradient(90deg, #8B6F47, #A68A64);
+            padding: 15px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar .container-fluid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+        }
+        .navbar-brand img {
+            width: 60px;
+            border-radius: 50%;
+            transition: transform 0.4s ease;
+            border: 2px solid #fff;
+        }
+        .navbar-brand img:hover {
+            transform: rotate(360deg) scale(1.15);
+        }
+        .navbar .nav-link {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.05em;
+            margin: 0 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+        }
+        .navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #D97706;
+            transition: width 0.3s ease;
+        }
+        .navbar .nav-link:hover::after {
+            width: 100%;
+        }
+        .navbar .nav-link:hover {
+            color: #D97706;
+        }
+        .navbar .form-search {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            max-width: 450px;
+            margin: 0 30px;
+        }
+        .navbar .form-control {
+            border-radius: 25px 0 0 25px;
+            border: none;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1em;
+        }
+        .navbar .form-control:focus {
+            background: #fff;
+            box-shadow: 0 0 10px rgba(139, 111, 71, 0.5);
+            outline: none;
+        }
+        .navbar .btn-search {
+            border-radius: 0 25px 25px 0;
+            padding: 10px 20px;
+            background: #D97706;
+            border: none;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .navbar .btn-search:hover {
+            background: #B45309;
+            transform: scale(1.05);
+        }
+        .navbar .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .navbar .nav-menu .menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .navbar .nav-menu .menu a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.05em;
+            transition: color 0.3s ease;
+        }
+        .navbar .nav-menu .menu a:hover {
+            color: #D97706;
+        }
+        .navbar .nav-icon {
+            font-size: 1.3em;
+            margin-right: 5px;
+        }
+        .icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .account {
+            position: relative;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            min-width: 180px;
+            box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            border-radius: 8px;
+            top: 100%;
+            right: 0;
+            padding: 10px 0;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: translateY(10px);
+        }
+        .account:hover .dropdown-menu {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .dropdown-menu a {
+            color: #2c2a25;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.95em;
+            transition: background 0.2s ease;
+        }
+        .dropdown-menu a:hover {
+            background-color: #f1f5f9;
+        }
+        .badge {
+            background-color: #dc2626;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 0.75em;
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            line-height: 1;
+            min-width: 16px;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .navbar .container-fluid {
+                flex-wrap: wrap;
+            }
+            .navbar .form-search {
+                margin: 15px 0;
+                max-width: 100%;
+            }
+            .navbar .nav-menu {
+                gap: 15px;
+                flex-direction: column;
+            }
+            .navbar .nav-menu .menu {
+                flex-direction: row;
+            }
+            .navbar .nav-link {
+                margin: 0 12px;
+                font-size: 0.95em;
+            }
+        }
+
+        /* Carousel banner styles */
+        .banner {
+            width: 100%;
+            height: 450px;
+            position: relative;
+            margin-bottom: 60px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .carousel-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .carousel-item {
+            display: none;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 1s ease-in-out;
+        }
+        .carousel-item.active {
+            display: block;
+            opacity: 1;
+        }
+        .carousel-item:not(.active) {
+            opacity: 0;
+        }
+        .banner-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #fff;
+            padding: 40px;
+            z-index: 10;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+        .banner-text h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.6);
+        }
+        .banner-text p {
+            font-size: 1.4em;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+        }
+        .banner-text .btn {
+            background: #D97706;
+            color: #2c2a25;
+            padding: 14px 35px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .banner-text .btn:hover {
+            background: #B45309;
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        .carousel-control-prev, .carousel-control-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 2em;
+            padding: 15px;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+        .carousel-control-prev:hover, .carousel-control-next:hover {
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .carousel-control-prev {
+            left: 20px;
+        }
+        .carousel-control-next {
+            right: 20px;
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .carousel-indicators span {
+            width: 12px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .carousel-indicators span.active {
+            background: #D97706;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Product grid with updated colors */
+        .container {
+            max-width: 1400px;
+            padding: 0 20px;
+            margin: 0 auto;
+        }
+        .section-title {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: #8B6F47;
+            text-align: center;
+            margin: 50px 0 30px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            position: relative;
+        }
+        .section-title::after {
+            content: '';
+            width: 80px;
+            height: 4px;
+            background: #A68A64;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 35px;
+            padding: 30px 0;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover img {
+            transform: scale(1.08);
+        }
+        .product-card h5 {
+            font-size: 1.4em;
+            color: #8B6F47;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .product-card p {
+            color: #4b5563;
+            font-size: 1em;
+            margin-bottom: 12px;
+        }
+        .product-card .btn {
+            background: #A68A64;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .product-card .btn:hover {
+            background: #8B6F47;
+            transform: scale(1.05);
+        }
+        .product-info .discount-percent {
+            color: #dc2626;
+            font-size: 0.95em;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+        .product-info .original-price {
+            text-decoration: line-through;
+            color: #6b7280;
+            font-size: 0.95em;
+            margin: 8px 0;
+        }
+        .product-info .price {
+            color: #16a34a;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+
+        /* Footer with updated colors */
+        footer {
+            background: linear-gradient(90deg, #8B6F47, #A68A64);
+            color: #fff;
+            padding: 60px 0 30px;
+            margin-top: 80px;
+        }
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 40px;
+        }
+        .footer-section h4 {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .footer-section p, .footer-section a {
+            color: #e5e7eb;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .footer-section a:hover {
+            color: #D97706;
+        }
+        .footer-section .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+        .footer-section .social-icons a {
+            font-size: 1.5em;
+            color: #fff;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        .footer-section .social-icons a:hover {
+            color: #D97706;
+            transform: scale(1.2);
+        }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 40px;
+            font-size: 0.9em;
+            color: #e5e7eb;
+        }
+        @media (max-width: 768px) {
+            .footer-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .footer-section .social-icons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/client/home}">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuUzRvSgDdD3ucxbHjDcS274Nh9VJyFU6xL7eUiKG5PB579bWGolTK7m8N7Qz3Ur6lcgA&usqp=CAU" alt="Logo">
+            </a>
+            <form class="form-search" role="search" th:action="@{/client/sanpham}" method="get">
+                <input type="text" class="form-control" name="search" th:value="${keyword}" placeholder="Tìm kiếm sản phẩm..." required>
+                <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="nav-menu">
+                <a th:href="@{/client/sanpham}" class="nav-link">Sản phẩm</a>
+                <a th:href="@{/client/donhang}" class="nav-link">Đơn mua</a>
+                <div class="menu">
+                    <div class="icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <a th:href="@{/client/giohang}">Giỏ hàng</a>
+                        <span class="badge" th:text="${gioHangs != null ? gioHangs.size() : 0}">0</span>
+                    </div>
+                    <div class="icon account">
+                        <i class="fas fa-user"></i>
+                        <a th:href="@{/client/taikhoan}" th:text="${session.nguoiDung != null ? session.nguoiDung.hoTen : 'Tài khoản'}">Tài khoản</a>
+                        <div class="dropdown-menu">
+                            <a th:href="@{/client/taikhoan}">Thông tin cá nhân</a>
+                            <a th:href="@{/login}" th:if="${session.nguoiDung == null}">Đăng nhập</a>
+                            <a th:href="@{/login}" th:if="${session.nguoiDung != null}">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Carousel banner -->
+    <div class="banner">
+        <div class="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active" style="background: linear-gradient(135deg, rgba(139, 111, 71, 0.8), rgba(0, 0, 0, 0.6)), url('https://via.placeholder.com/1200x450?text=Khuyến+Mãi+1') no-repeat center center;">
+                    <div class="banner-text">
+                        <h1>TRẢ GÓP 0% LÃI SUẤT</h1>
+                        <p>Chương trình trả góp với thẻ tín dụng quốc tế và nội địa</p>
+                        <a th:href="@{/client/sanpham}" class="btn">Khám phá ngay</a>
+                    </div>
+                </div>
+                <div class="carousel-item" style="background: linear-gradient(135deg, rgba(139, 111, 71, 0.8), rgba(0, 0, 0, 0.6)), url('https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/desk_header_daed2bb70c.png') no-repeat center center;">
+                    <div class="banner-text">
+                        <h1>GIẢM GIÁ LÊN ĐẾN 50%</h1>
+                        <p>Ưu đãi đặc biệt cho các sản phẩm công nghệ mới nhất</p>
+                        <a th:href="@{/client/sanpham}" class="btn">Mua ngay</a>
+                    </div>
+                </div>
+                <div class="carousel-item" style="background: linear-gradient(135deg, rgba(139, 111, 71, 0.8), rgba(0, 0, 0, 0.6)), url('') no-repeat center center;">
+                    <div class="banner-text">
+                        <h1>MIỄN PHÍ VẬN CHUYỂN</h1>
+                        <p>Giao hàng nhanh chóng toàn quốc cho mọi đơn hàng</p>
+                        <a th:href="@{/client/sanpham}" class="btn">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-control-prev" onclick="moveSlide(-1)">❮</div>
+            <div class="carousel-control-next" onclick="moveSlide(1)">❯</div>
+            <div class="carousel-indicators">
+                <span class="active" onclick="currentSlide(0)"></span>
+                <span onclick="currentSlide(1)"></span>
+                <span onclick="currentSlide(2)"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách sản phẩm nổi bật -->
+    <div class="container">
+        <h2 class="section-title">Sản phẩm nổi bật</h2>
+        <div class="product-grid">
+            <div class="product-card" th:each="sp : ${sanPhams}">
+                <img th:src="${sp.hinhAnh}" alt="Hình ảnh sản phẩm">
+                <div class="product-info">
+                    <h5 th:text="${sp.tenSP}">Tên sản phẩm</h5>
+                    
+                    <p class="discount-percent" th:if="${sp.km != null and not #strings.isEmpty(sp.km)}" th:text="'Giảm giá: ' + ${sp.km}"></p>
+                    <p class="original-price" th:text="${sp.donGia} + ' VND'"></p>
+                    <p class="price" th:text="'Số Lượng: ' + ${sp.soLuong} + ' - Giá sau KM: ' + ${sp.giaSauKM} + ' VND'"></p>
+                    <a th:href="@{/client/sanpham/{id}(id=${sp.maSP})}" class="btn">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section">
+                <h4>Về chúng tôi</h4>
+                <p>Chào mừng bạn đến với cửa hàng của chúng tôi! Chúng tôi cung cấp các sản phẩm chất lượng cao với giá cả hợp lý.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Liên kết nhanh</h4>
+                <a th:href="@{/client/sanpham}">Sản phẩm</a>
+                <a th:href="@{/client/donhang}">Đơn mua</a>
+                <a th:href="@{/client/giohang}">Giỏ hàng</a>
+                <a th:href="@{/client/taikhoan}">Tài khoản</a>
+            </div>
+            <div class="footer-section">
+                <h4>Liên hệ</h4>
+                <p>Email: electronicstore@shop.com</p>
+                <p>Hotline: 0123 456 789</p>
+                <p>Địa chỉ: 123 Đường ABC, Hà Nội</p>
+            </div>
+            <div class="footer-section">
+                <h4>Theo dõi chúng tôi</h4>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Eclectronic Store Online. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS từ Webjars -->
+    <script src="${pageContext.request.contextPath}/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <!-- Font Awesome JS từ Webjars -->
+    <script src="${pageContext.request.contextPath}/webjars/font-awesome/5.15.4/js/all.min.js"></script>
+    <!-- Carousel JavaScript -->
+    <script>
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.carousel-item');
+        const indicators = document.querySelectorAll('.carousel-indicators span');
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                indicators[i].classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                    indicators[i].classList.add('active');
+                }
+            });
+        }
+
+        function moveSlide(n) {
+            slideIndex = (slideIndex + n + slides.length) % slides.length;
+            showSlide(slideIndex);
+        }
+
+        function currentSlide(n) {
+            slideIndex = n;
+            showSlide(slideIndex);
+        }
+
+        
+        setInterval(() => {
+            moveSlide(1);
+        }, 5000);
+
+        
+        showSlide(slideIndex);
+    </script>
+</body>
+</html>

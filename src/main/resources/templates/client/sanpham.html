@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản Phẩm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        /* Updated to light brown color scheme */
+        body {
+            background: linear-gradient(180deg, #f5f0e1 0%, #e6d8b7 100%);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+            color: #2c2a25;
+        }
+
+        /* Navbar with light brown colors */
+        .navbar {
+            background: linear-gradient(90deg, #8B6F47, #A68A64);
+            padding: 15px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar .container-fluid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+        }
+        .navbar-brand img {
+            width: 60px;
+            border-radius: 50%;
+            transition: transform 0.4s ease;
+            border: 2px solid #fff;
+        }
+        .navbar-brand img:hover {
+            transform: rotate(360deg) scale(1.15);
+        }
+        .navbar .nav-link {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.05em;
+            margin: 0 20px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            position: relative;
+        }
+        .navbar .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #D97706;
+            transition: width 0.3s ease;
+        }
+        .navbar .nav-link:hover::after {
+            width: 100%;
+        }
+        .navbar .nav-link:hover {
+            color: #D97706;
+        }
+        .navbar .form-search {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            max-width: 450px;
+            margin: 0 30px;
+        }
+        .navbar .form-control {
+            border-radius: 25px 0 0 25px;
+            border: none;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1em;
+        }
+        .navbar .form-control:focus {
+            background: #fff;
+            box-shadow: 0 0 10px rgba(139, 111, 71, 0.5);
+            outline: none;
+        }
+        .navbar .btn-search {
+            border-radius: 0 25px 25px 0;
+            padding: 10px 20px;
+            background: #D97706;
+            border: none;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .navbar .btn-search:hover {
+            background: #B45309;
+            transform: scale(1.05);
+        }
+        .navbar .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .navbar .nav-menu .menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .navbar .nav-menu .menu a {
+            text-decoration: none;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.05em;
+            transition: color 0.3s ease;
+        }
+        .navbar .nav-menu .menu a:hover {
+            color: #D97706;
+        }
+        .navbar .nav-icon {
+            font-size: 1.3em;
+            margin-right: 5px;
+        }
+        .icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .account {
+            position: relative;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            min-width: 180px;
+            box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1001;
+            border-radius: 8px;
+            top: 100%;
+            right: 0;
+            padding: 10px 0;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: translateY(10px);
+        }
+        .account:hover .dropdown-menu {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .dropdown-menu a {
+            color: #2c2a25;
+            padding: 12px 20px;
+            text-decoration: none;
+            display: block;
+            font-size: 0.95em;
+            transition: background 0.2s ease;
+        }
+        .dropdown-menu a:hover {
+            background-color: #f1f5f9;
+        }
+        .badge {
+            background-color: #dc2626;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 0.75em;
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            line-height: 1;
+            min-width: 16px;
+            text-align: center;
+        }
+        @media (max-width: 768px) {
+            .navbar .container-fluid {
+                flex-wrap: wrap;
+            }
+            .navbar .form-search {
+                margin: 15px 0;
+                max-width: 100%;
+            }
+            .navbar .nav-menu {
+                gap: 15px;
+                flex-direction: column;
+            }
+            .navbar .nav-menu .menu {
+                flex-direction: row;
+            }
+            .navbar .nav-link {
+                margin: 0 12px;
+                font-size: 0.95em;
+            }
+        }
+
+        /* Product container and sidebar */
+        .product-container {
+            display: flex;
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .sidebar {
+            width: 220px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            margin-right: 30px;
+        }
+        .sidebar h3 {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #8B6F47;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+        }
+        .sidebar h3::after {
+            content: '';
+            width: 50px;
+            height: 3px;
+            background: #A68A64;
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            border-radius: 2px;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar ul li {
+            margin-bottom: 12px;
+        }
+        .sidebar ul li a {
+            color: #2c2a25;
+            text-decoration: none;
+            font-size: 1em;
+            transition: color 0.3s ease;
+        }
+        .sidebar ul li a:hover {
+            color: #D97706;
+        }
+
+        /* Product section */
+        .product-section {
+            flex-grow: 1;
+        }
+        .sort-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        .sort-bar span {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #8B6F47;
+            margin-right: 15px;
+        }
+        .sort-bar button {
+            padding: 8px 15px;
+            margin-right: 10px;
+            border: none;
+            background: #A68A64;
+            color: #fff;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .sort-bar button:hover {
+            background: #8B6F47;
+            transform: scale(1.05);
+        }
+        .sort-bar select {
+            padding: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+        }
+        .sort-bar select:focus {
+            box-shadow: 0 0 10px rgba(139, 111, 71, 0.5);
+            outline: none;
+        }
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .pagination span {
+            font-weight: 600;
+            color: #2c2a25;
+        }
+        .pagination button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: #A68A64;
+            color: #fff;
+            border-radius: 50%;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .pagination button:hover {
+            background: #8B6F47;
+            transform: scale(1.05);
+        }
+        .pagination button.disabled {
+            background: #e5e7eb;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        /* Product grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 35px;
+            padding: 30px 0;
+        }
+        .product-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        .product-img img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover img {
+            transform: scale(1.08);
+        }
+        .product-info h4 {
+            font-size: 1.4em;
+            color: #8B6F47;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .product-info h2 {
+            font-size: 1.1em;
+            color: #2c2a25;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .product-info .discount-percent {
+            color: #dc2626;
+            font-size: 0.95em;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+        .product-info .original-price {
+            text-decoration: line-through;
+            color: #6b7280;
+            font-size: 0.95em;
+            margin: 8px 0;
+        }
+        .product-info .price {
+            color: #16a34a;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+        .product-info .btn {
+            background: #A68A64;
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+        }
+        .product-info .btn:hover {
+            background: #8B6F47;
+            transform: scale(1.05);
+        }
+		
+		footer {
+		            background: linear-gradient(90deg, #8B6F47, #A68A64);
+		            color: #fff;
+		            padding: 60px 0 30px;
+		            margin-top: 80px;
+		        }
+		        .footer-container {
+		            max-width: 1400px;
+		            margin: 0 auto;
+		            padding: 0 20px;
+		            display: grid;
+		            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		            gap: 40px;
+		        }
+		        .footer-section h4 {
+		            font-size: 1.3em;
+		            font-weight: 700;
+		            margin-bottom: 20px;
+		            text-transform: uppercase;
+		            letter-spacing: 1px;
+		        }
+		        .footer-section p, .footer-section a {
+		            color: #e5e7eb;
+		            font-size: 0.95em;
+		            margin-bottom: 10px;
+		            text-decoration: none;
+		            transition: color 0.3s ease;
+		        }
+		        .footer-section a:hover {
+		            color: #D97706;
+		        }
+		        .footer-section .social-icons {
+		            display: flex;
+		            gap: 15px;
+		        }
+		        .footer-section .social-icons a {
+		            font-size: 1.5em;
+		            color: #fff;
+		            transition: color 0.3s ease, transform 0.3s ease;
+		        }
+		        .footer-section .social-icons a:hover {
+		            color: #D97706;
+		            transform: scale(1.2);
+		        }
+		        .footer-bottom {
+		            text-align: center;
+		            padding-top: 30px;
+		            border-top: 1px solid rgba(255, 255, 255, 0.2);
+		            margin-top: 40px;
+		            font-size: 0.9em;
+		            color: #e5e7eb;
+		        }
+		        @media (max-width: 768px) {
+		            .footer-container {
+		                grid-template-columns: 1fr;
+		                text-align: center;
+		            }
+		            .footer-section .social-icons {
+		                justify-content: center;
+		            }
+		        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/client/home}">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuUzRvSgDdD3ucxbHjDcS274Nh9VJyFU6xL7eUiKG5PB579bWGolTK7m8N7Qz3Ur6lcgA&usqp=CAU" alt="Logo">
+            </a>
+            <form class="form-search" role="search" th:action="@{/client/sanpham}" method="get">
+                <input type="text" class="form-control" name="search" th:value="${keyword}" placeholder="Tìm kiếm sản phẩm..." required>
+                <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="nav-menu">
+                <a th:href="@{/client/home}" class="nav-link">Trang chủ</a>
+                <a th:href="@{/client/sanpham}" class="nav-link">Sản phẩm</a>
+                <a th:href="@{/client/donhang}" class="nav-link">Đơn mua</a>
+                <div class="menu">
+                    <div class="icon">
+                        <i class="fas fa-shopping-cart"></i>
+                        <a th:href="@{/client/giohang}">Giỏ hàng</a>
+                        <span class="badge" th:text="${gioHangs != null ? gioHangs.size() : 0}">0</span>
+                    </div>
+                    <div class="icon account">
+                        <i class="fas fa-user"></i>
+                        <a th:href="@{/client/taikhoan}" th:text="${session.nguoiDung != null ? session.nguoiDung.hoTen : 'Tài khoản'}">Tài khoản</a>
+                        <div class="dropdown-menu">
+                            <a th:href="@{/client/taikhoan}">Thông tin cá nhân</a>
+                            <a th:href="@{/login}" th:if="${session.nguoiDung == null}">Đăng nhập</a>
+                            <a th:href="@{/login}" th:if="${session.nguoiDung != null}">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="product-container">
+        <aside class="sidebar">
+            <h3>Tất cả danh mục</h3>
+            <ul>
+                <li th:each="loaiSP : ${loaiSanPhams}">
+                    <a th:href="@{/client/sanpham(loaiSP=${loaiSP.maLoaiSP})}" th:text="${loaiSP.tenLoaiSP}"></a>
+                </li>
+            </ul>
+        </aside>
+        <section class="product-section">
+            <div class="sort-bar">
+                <span>Sắp xếp theo:</span>
+                <button onclick="sortProducts('phobien')">Phổ biến</button>
+                <button onclick="sortProducts('moinhat')">Mới nhất</button>
+                <button onclick="sortProducts('banchay')">Bán chạy</button>
+				<select onchange="sortProducts(this.value)">
+				    <option value="">Giá</option>
+				    <option value="cao" th:selected="${sort == 'cao'}">Từ cao - thấp</option>
+				    <option value="thap" th:selected="${sort == 'thap'}">Từ thấp - cao</option>
+				</select>
+                <div class="pagination">
+                    <span th:text="${currentPage} + ' / ' + ${totalPages}"></span>
+					<a th:href="@{/client/sanpham(page=${currentPage - 1}, search=${keyword}, sort=${sort}, loaiSP=${loaiSP})}" 
+					   th:classappend="${currentPage <= 1} ? 'disabled' : ''">‹</a>
+					<a th:href="@{/client/sanpham(page=${currentPage + 1}, search=${keyword}, sort=${sort}, loaiSP=${loaiSP})}" 
+					   th:classappend="${currentPage >= totalPages} ? 'disabled' : ''">›</a>
+                </div>
+            </div>
+            <div class="product-grid">
+                <div class="product-card" th:each="sp : ${sanPhams}">
+                    <div class="product-img">
+                        <img th:src="${sp.hinhAnh}" alt="Hình ảnh sản phẩm">
+                    </div>
+                    <div class="product-info">
+                        <h4 th:text="${sp.tenSP}">Tên sản phẩm</h4>
+                        <p class="discount-percent" th:if="${sp.km != null and not #strings.isEmpty(sp.km)}" th:text="'Giảm giá: ' + ${sp.km}"></p>
+                        <p class="original-price" th:text="${sp.donGia} + ' VND'"></p>
+                        <p class="price" th:text="'Số Lượng: ' + ${sp.soLuong} + ' - Giá sau KM: ' + ${sp.giaSauKM} + ' VND'"></p>
+                        <a th:href="@{/client/sanpham/{id}(id=${sp.maSP})}" class="btn">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+	<!-- Footer -->
+	    <footer>
+	        <div class="footer-container">
+	            <div class="footer-section">
+	                <h4>Về chúng tôi</h4>
+	                <p>Chào mừng bạn đến với cửa hàng của chúng tôi! Chúng tôi cung cấp các sản phẩm chất lượng cao với giá cả hợp lý.</p>
+	            </div>
+	            <div class="footer-section">
+	                <h4>Liên kết nhanh</h4>
+	                <a th:href="@{/client/sanpham}">Sản phẩm</a>
+	                <a th:href="@{/client/donhang}">Đơn mua</a>
+	                <a th:href="@{/client/giohang}">Giỏ hàng</a>
+	                <a th:href="@{/client/taikhoan}">Tài khoản</a>
+	            </div>
+	            <div class="footer-section">
+	                <h4>Liên hệ</h4>
+	                <p>Email: support@shop.com</p>
+	                <p>Hotline: 0123 456 789</p>
+	                <p>Địa chỉ: 123 Đường ABC, TP. Hồ Chí Minh</p>
+	            </div>
+	            <div class="footer-section">
+	                <h4>Theo dõi chúng tôi</h4>
+	                <div class="social-icons">
+	                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+	                    <a href="#"><i class="fab fa-instagram"></i></a>
+	                    <a href="#"><i class="fab fa-twitter"></i></a>
+	                    <a href="#"><i class="fab fa-youtube"></i></a>
+	                </div>
+	            </div>
+	        </div>
+	        <div class="footer-bottom">
+	            <p>© 2025 Shop Online. All Rights Reserved.</p>
+	        </div>
+	    </footer>
+		
+    <script>
+		function sortProducts(sortType) {
+		    const url = new URL(window.location.href);
+		    const params = url.searchParams;
+
+		    params.set('sort', sortType);
+		    params.set('page', 1); // Reset về trang 1 khi đổi kiểu sắp xếp
+
+		    // Nếu có ô input tìm kiếm thì cập nhật lại giá trị search (nếu có)
+		    const searchInput = document.querySelector('input[name="search"]');
+		    if (searchInput) {
+		        params.set('search', searchInput.value);
+		    }
+
+		    // Cập nhật lại URL
+		    url.search = params.toString();
+		    window.location.href = url.toString();
+		}
+    </script>
+</body>
+</html>

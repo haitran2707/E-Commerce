@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce UI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(180deg, #e9ecef 0%, #f5f6fa 100%);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            line-height: 1.6;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar .container-fluid {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+        }
+        .navbar-brand img {
+            width: 50px;
+            border-radius: 50%;
+            transition: transform 0.4s ease;
+        }
+        .navbar-brand img:hover {
+            transform: rotate(360deg) scale(1.1);
+        }
+        .navbar .nav-link {
+            color: #fff;
+            font-weight: 500;
+            font-size: 1em;
+            margin: 0 15px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        .navbar .nav-link:hover {
+            color: #ffd700;
+            transform: translateY(-2px);
+        }
+        .navbar .form-search {
+            display: flex;
+            align-items: center;
+            flex-grow: 1;
+            max-width: 400px;
+            margin: 0 20px;
+        }
+        .navbar .form-control {
+            border-radius: 20px 0 0 20px;
+            border: none;
+            padding: 8px 15px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .navbar .form-control:focus {
+            background: #fff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+        .navbar .btn-search {
+            border-radius: 0 20px 20px 0;
+            padding: 8px 15px;
+            background: #28a745;
+            border: none;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .navbar .btn-search:hover {
+            background: #218838;
+            transform: scale(1.05);
+        }
+        .navbar .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .navbar .nav-menu .menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .navbar .nav-icon {
+            font-size: 1.2em;
+        }
+        @media (max-width: 768px) {
+            .navbar .container-fluid {
+                flex-wrap: wrap;
+            }
+            .navbar .form-search {
+                margin: 10px 0;
+                max-width: 100%;
+            }
+            .navbar .nav-menu {
+                gap: 10px;
+                flex-direction: column;
+            }
+            .navbar .nav-menu .menu {
+                flex-direction: row;
+            }
+            .navbar .nav-link {
+                margin: 0 10px;
+                font-size: 0.9em;
+            }
+        }
+        .menu {
+            position: relative;
+            display: inline-block;
+        }
+        .icon {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .icon a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 5px;
+        }
+        .icon:hover .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            background-color: #fff;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 5px;
+            top: 100%;
+            right: 0;
+        }
+        .dropdown-menu a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+        .dropdown-menu a:hover {
+            background-color: #f1f1f1;
+        }
+        .account {
+            margin-left: 15px;
+        }
+        .badge {
+            background-color: red;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-size: 12px;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        .content {
+            max-width: 1300px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+    </style>
+</head>
+<body>
+     <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" th:href="@{/client/home}">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWphenrFmicwysLQ7LtQdOxkPkS0EbrcckaA&s" alt="Logo">
+            </a>
+            <form class="form-search" role="search" th:action="@{/client/sanpham}" method="get">
+                <input type="text" class="form-control" name="search" placeholder="Tìm kiếm sản phẩm..." required>
+                <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="nav-menu">
+                <a th:href="@{/client/home}" class="nav-link">Trang chủ</a>
+                <a th:href="@{/client/sanpham}" class="nav-link">Sản phẩm</a>
+                <a href="#" class="nav-link">Đơn mua</a>
+                <div class="menu">
+                    <div class="icon">
+                        <i class="fas fa-shopping-cart"></i><a href="#">Giỏ hàng</a>
+                        <span class="badge">0</span>
+                    </div>
+                    <div class="icon account">
+                        <i class="fas fa-user"></i><a href="#">Tài khoản</a>
+                        <div class="dropdown-menu">
+                            <a href="#">Thông tin cá nhân</a>
+                            <a th:href="@{/login}">Đăng nhập</a>
+                            <a th:href="@{/logout}">Đăng xuất</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="content">
+        <!-- Nội dung trang sẽ được thay thế bằng iframe hoặc liên kết -->
+        <iframe src="@{/client/home}" name="contentFrame" width="100%" height="600px" frameborder="0"></iframe>
+        <!-- Hoặc sử dụng div để nhúng nội dung tĩnh -->
+        <!-- <div id="content"></div> -->
+    </div>
+
+    <script>
+        // Hàm để thay đổi nội dung iframe khi nhấp vào liên kết
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const href = this.getAttribute('href');
+                document.querySelector('iframe').setAttribute('src', href);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Danh sách đơn hàng</title>
+	<meta name="_csrf" th:content="${_csrf.token}"/>
+	<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(90deg, #1c2526 0%, #2c3e50 100%) !important;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .navbar-brand {
+            font-weight: 600;
+            color: #ffffff !important;
+            font-size: 1.5rem;
+        }
+        .navbar-brand i {
+            margin-right: 8px;
+            color: #00ddeb;
+        }
+        .nav-link {
+            color: #d1d4d9 !important;
+            font-weight: 400;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #00ddeb !important;
+        }
+        .btn-outline-light {
+            border-color: #00ddeb;
+            color: #00ddeb;
+            transition: all 0.3s ease;
+        }
+        .btn-outline-light:hover {
+            background-color: #00ddeb;
+            color: #1c2526;
+        }
+
+        /* Nội dung chính */
+        .container.mt-5 {
+            flex: 1;
+        }
+        h1.mb-4 {
+            font-weight: 600;
+            color: #2c3e50;
+            text-align: center;
+            position: relative;
+        }
+        h1.mb-4::after {
+            content: '';
+            width: 80px;
+            height: 4px;
+            background: #00ddeb;
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Form tìm kiếm */
+        .search-form {
+            max-width: 500px;
+            margin: 0 auto 20px auto;
+        }
+        .search-form .input-group {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 25px;
+            overflow: hidden;
+        }
+        .search-form .form-control {
+            border: none;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+        }
+        .search-form .btn {
+            background: linear-gradient(90deg, #00ddeb 0%, #00a3b1 100%);
+            border: none;
+            color: #fff;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+        .search-form .btn:hover {
+            background: linear-gradient(90deg, #00a3b1 0%, #00ddeb 100%);
+        }
+
+        /* Bộ lọc trạng thái */
+        .order-filter {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        .order-filter .btn {
+            background: #ffffff;
+            color: #2c3e50;
+            border: 1px solid #2c3e50;
+            border-radius: 25px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .order-filter .btn.bg-blue-700 {
+            background: #00ddeb;
+            color: #ffffff;
+            border-color: #00ddeb;
+        }
+        .order-filter .btn:hover {
+            background: #00ddeb;
+            color: #ffffff;
+            border-color: #00ddeb;
+        }
+		
+		.form-select.status-select {
+		    width: 150px;
+		    padding: 5px;
+		    border-radius: 10px;
+		    border: 1px solid #2c3e50;
+		    background: #fff;
+		    font-size: 0.9em;
+		    margin-bottom: 10px;
+		}
+
+        /* Bảng */
+        .table {
+            background: #ffffff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .table th {
+            background: linear-gradient(90deg, #2c3e50 0%, #1c2526 100%);
+            color: #ffffff;
+            font-weight: 500;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #00ddeb 0%, #00a3b1 100%);
+            border: none;
+            border-radius: 25px;
+            padding: 5px 15px;
+            font-weight: 500;
+            transition: background 0.3s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(90deg, #00a3b1 0%, #00ddeb 100%);
+        }
+        .btn-warning, .btn-danger {
+            border-radius: 25px;
+            padding: 5px 15px;
+            font-weight: 500;
+        }
+        .btn-warning {
+            background: #f39c12;
+            border: none;
+        }
+        .btn-warning:hover {
+            background: #e08e0b;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            border: none;
+        }
+        .btn-danger:hover {
+            background: #d43f30;
+        }
+		/* Modal styles */
+		.modal {
+		    display: none;
+		    position: fixed;
+		    z-index: 1000;
+		    left: 0;
+		    top: 0;
+		    width: 100%;
+		    height: 100%;
+		    overflow: auto;
+		    background-color: rgba(0,0,0,0.4);
+		}
+		.modal-content {
+		    background: #fff;
+		    margin: 10% auto;
+		    padding: 20px;
+		    border: 1px solid #00ddeb;
+		    border-radius: 10px;
+		    width: 90%;
+		    max-width: 800px;
+		    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+		}
+		.modal-header {
+		    background: linear-gradient(90deg, #2c3e50 0%, #1c2526 100%);
+		    color: white;
+		    padding: 10px 20px;
+		    border-radius: 10px 10px 0 0;
+		    display: flex;
+		    justify-content: space-between;
+		    align-items: center;
+		}
+		.modal-header h2 {
+		    margin: 0;
+		    font-size: 1.5em;
+		}
+		.modal-close {
+		    font-size: 1.5em;
+		    cursor: pointer;
+		}
+		.modal-close:hover {
+		    color: #00ddeb;
+		}
+		.detail-table {
+		    width: 100%;
+		    border-collapse: collapse;
+		    margin-bottom: 20px;
+		}
+		.detail-table th {
+		    background: #f8f1e9;
+		    font-weight: bold;
+		    width: 30%;
+		    padding: 10px;
+		    text-align: left;
+		    border: 1px solid #00ddeb;
+		}
+		.detail-table td {
+		    padding: 10px;
+		    text-align: left;
+		    border: 1px solid #00ddeb;
+		}
+		.product-table {
+		    width: 100%;
+		    border-collapse: collapse;
+		}
+		.product-table th {
+		    background: linear-gradient(90deg, #2c3e50 0%, #1c2526 100%);
+		    color: white;
+		    padding: 10px;
+		    text-align: center;
+		    border: 1px solid #00ddeb;
+		}
+		.product-table td {
+		    padding: 10px;
+		    text-align: center;
+		    border: 1px solid #00ddeb;
+		}
+		.product-table tbody tr:nth-child(even) {
+		    background-color: #f8f1e9;
+		}
+		@media (max-width: 768px) {
+		    .modal-content {
+		        width: 95%;
+		        margin: 20% auto;
+		    }
+		    .detail-table th, .detail-table td {
+		        font-size: 0.9em;
+		        padding: 8px;
+		    }
+		    .product-table th, .product-table td {
+		        font-size: 0.9em;
+		        padding: 8px;
+		    }
+		}
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: #d1d4d9;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        footer p {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+		
+		/* Thêm style cho nút xuất Excel */
+						        .btn-excel {
+						            background: linear-gradient(90deg, #28a745 0%, #218838 100%);
+						            border: none;
+						            border-radius: 25px;
+						            padding: 8px 20px;
+						            font-weight: 500;
+						            color: #fff;
+						            transition: background 0.3s ease;
+						        }
+						        .btn-excel:hover {
+						            background: linear-gradient(90deg, #218838 0%, #28a745 100%);
+						        }
+    </style>
+</head>
+<body>
+    <!-- Thanh điều hướng -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index"><i class="fas fa-store"></i> Hệ thống quản lý cửa hàng điện tử</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/products}"><i class="fas fa-box me-1"></i> Quản lý sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/admin/don-hang}"><i class="fas fa-shopping-cart me-1"></i> Quản lý đơn hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/loai-san-pham}"><i class="fas fa-tags me-1"></i> Quản lý loại sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/nguoi-dung}"><i class="fas fa-users me-1"></i> Quản lý người dùng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/admin/thong-ke}"><i class="fas fa-chart-line me-1"></i> Thống kê</a>
+                    </li>
+                </ul>
+                <a th:href="@{/login}" class="btn btn-outline-light"><i class="fas fa-sign-out-alt me-1"></i> Đăng xuất</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <div class="container mt-5">
+        <div th:if="${success}" class="alert alert-success" role="alert">
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger" role="alert">
+            <span th:text="${error}"></span>
+        </div>
+        <h1 class="mb-4">Danh sách đơn hàng</h1>
+
+        <!-- Bộ lọc trạng thái -->
+        <div class="order-filter">
+            <a th:href="@{/admin/don-hang(status='all')}" class="btn" th:classappend="${currentStatus == 'all' ? 'bg-blue-700' : ''}">Tất cả</a>
+            <a th:href="@{/admin/don-hang(status='pending')}" class="btn" th:classappend="${currentStatus == 'Chờ xác nhận' ? 'bg-blue-700' : ''}">Chờ xác nhận</a>
+            <a th:href="@{/admin/don-hang(status='shipping')}" class="btn" th:classappend="${currentStatus == 'Vận chuyển' ? 'bg-blue-700' : ''}">Vận chuyển</a>
+            <a th:href="@{/admin/don-hang(status='delivered')}" class="btn" th:classappend="${currentStatus == 'Đã giao' ? 'bg-blue-700' : ''}">Đã giao</a>
+            <a th:href="@{/admin/don-hang(status='cancelled')}" class="btn" th:classappend="${currentStatus == 'Đã hủy' ? 'bg-blue-700' : ''}">Đã hủy</a>
+        </div>
+
+        <!-- Form tìm kiếm -->
+        <form th:action="@{/admin/don-hang}" method="get" class="search-form">
+            <div class="input-group">
+                <input type="text" name="keyword" class="form-control" placeholder="Tìm kiếm đơn hàng..." th:value="${keyword}">
+                <button type="submit" class="btn"><i class="fas fa-search"></i> Tìm</button>
+            </div>
+        </form>
+
+		<div class="mb-3">
+		        <a th:href="@{/admin/don-hang/add}" class="btn btn-primary mb-3"><i class="fas fa-plus me-1"></i> Thêm đơn hàng</a>
+		        <a th:href="@{/admin/index}" class="btn btn-primary mb-3"><i class="fas fa-arrow-left"></i> Quay lại</a>
+				<button onclick="exportToExcel()" class="btn btn-excel"><i class="fas fa-file-excel me-1"></i> Xuất ra Excel</button>
+				</div>
+        <table class="table table-striped table-bordered" id="order">
+            <thead>
+                <tr>
+                    <th>Mã đơn hàng</th>
+                    <th>Mã người dùng</th>
+                    <th>Ngày lập</th>
+                    <th>Người nhận</th>
+                    <th>SDT</th>
+                    <th>Địa chỉ</th>
+                    <th>Phương thức thanh toán</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(donHangs)}">
+                    <td colspan="10" class="text-center">Không có đơn hàng nào.</td>
+                </tr>
+                <tr th:unless="${#lists.isEmpty(donHangs)}" th:each="donHang : ${donHangs}">
+                    <td th:text="${donHang.maDH}"></td>
+                    <td th:text="${donHang.nguoiDung.maND}"></td>
+                    <td th:text="${donHang.ngayLap}"></td>
+                    <td th:text="${donHang.nguoiNhan}"></td>
+                    <td th:text="${donHang.sdt}"></td>
+                    <td th:text="${donHang.diaChi}"></td>
+                    <td th:text="${donHang.phuongThucTT}"></td>
+                    <td th:text="${#numbers.formatInteger(donHang.tongTien, 0, 'COMMA')} + 'đ'"></td>
+                    <td th:text="${donHang.trangThai}"></td>
+                    <td>
+						<select class="form-select status-select" th:data-ma-dh="${donHang.maDH}" onchange="updateOrderStatus(this)">
+						                    <option value="" disabled selected>Chọn trạng thái</option>
+						                    <option value="Chờ xác nhận" th:selected="${donHang.trangThai == 'Chờ xác nhận'}">Chờ xác nhận</option>
+						                    <option value="Vận chuyển" th:selected="${donHang.trangThai == 'Vận chuyển'}">Vận chuyển</option>
+						                    <option value="Đã giao" th:selected="${donHang.trangThai == 'Đã giao'}">Đã giao</option>
+						                </select>
+                        <a th:href="@{/admin/don-hang/edit/{id}(id=${donHang.maDH})}" class="btn btn-warning"><i class="fas fa-edit me-1"></i>Sửa</a>
+						<button class="btn btn-primary" th:data-ma-dh="${donHang.maDH}" onclick="showOrderDetail(this)"><i class="fas fa-eye me-1"></i>Xem</button>
+                        <form th:if="${donHang.trangThai == 'Đã hủy'}" 
+                              th:action="@{/admin/don-hang/delete}" 
+                              method="post" 
+                              style="display:inline;">
+                            <input type="hidden" name="maDH" th:value="${donHang.maDH}"/>
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i>Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+	
+	<!-- Modal chi tiết đơn hàng -->
+	<div id="orderDetailModal" class="modal">
+	    <div class="modal-content">
+	        <div class="modal-header">
+	            <h2>Chi tiết Đơn Hàng</h2>
+	            <span class="modal-close" onclick="closeModal()">×</span>
+	        </div>
+	        <table class="product-table">
+	            <thead>
+	                <tr>
+						<th>Mã đơn hàng</th>
+	                    <th>Tên sản phẩm</th>
+	                    <th>Hình ảnh</th>
+	                    <th>Số lượng</th>
+	                    <th>Giá</th>
+	                    <th>Tổng tiền</th>
+	                </tr>
+	            </thead>
+	            <tbody id="productTableBody">
+	                <!-- Dữ liệu sản phẩm sẽ được thêm bằng JavaScript -->
+	            </tbody>
+	        </table>
+	        <div class="mt-4 text-center">
+	            <button class="btn btn-primary" onclick="closeModal()">Đóng</button>
+	        </div>
+	    </div>
+	</div>
+	
+	<!-- Thêm thư viện SheetJS để xuất file excel -->
+	<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+	<script>
+		function showOrderDetail(button) {
+		        const maDH = button.getAttribute('data-ma-dh');
+		        fetch(`/admin/don-hang/detail/${maDH}`, {
+		            headers: {
+		                'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+		            }
+		        })
+		        .then(response => response.json())
+		        .then(data => {
+		            if (data.error) {
+		                alert(data.error);
+		                return;
+		            }
+
+		            // Điền thông tin sản phẩm
+		            const productTableBody = document.getElementById('productTableBody');
+		            productTableBody.innerHTML = '';
+		            if (data.sanPhams && data.sanPhams.length > 0) {
+		                data.sanPhams.forEach(sanPham => {
+		                    const row = document.createElement('tr');
+		                    row.innerHTML = `
+							    <td>${sanPham.maDH}</td>
+		                        <td>${sanPham.tenSP}</td>
+		                        <td><img src="${sanPham.hinhAnh}" alt="${sanPham.tenSP}" style="width: 80px; height: auto;"></td>
+		                        <td>${sanPham.soLuong}</td>
+		                        <td>${new Intl.NumberFormat('vi-VN').format(sanPham.donGia)} đ</td>
+		                        <td>${new Intl.NumberFormat('vi-VN').format(sanPham.thanhTien)} đ</td>
+		                    `;
+		                    productTableBody.appendChild(row);
+		                });
+		            } else {
+		                const row = document.createElement('tr');
+		                row.innerHTML = '<td colspan="5" class="text-center">Không có sản phẩm nào.</td>';
+		                productTableBody.appendChild(row);
+		            }
+
+		            // Hiển thị modal
+		            document.getElementById('orderDetailModal').style.display = 'block';
+		        })
+		        .catch(error => {
+		            console.error('Error:', error);
+		            alert('Lỗi khi tải chi tiết đơn hàng.');
+		        });
+		    }
+
+		    function closeModal() {
+		        document.getElementById('orderDetailModal').style.display = 'none';
+		    }
+
+		    // Đóng modal khi nhấn ngoài modal
+		    window.onclick = function(event) {
+		        const modal = document.getElementById('orderDetailModal');
+		        if (event.target == modal) {
+		            modal.style.display = 'none';
+		        }
+		    }	
+	
+	function updateOrderStatus(select) {
+	    const maDH = select.getAttribute('data-ma-dh');
+	    const newStatus = select.value;
+
+	    fetch('/admin/don-hang/update-status', {
+	        method: 'POST',
+	        headers: {
+	            'Content-Type': 'application/json',
+	            'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+	        },
+	        body: JSON.stringify({ maDH: maDH, trangThai: newStatus })
+	    })
+	    .then(response => response.json())
+	    .then(data => {
+	        if (data.success) {
+	            alert('Cập nhật trạng thái thành công!');
+	            // Cập nhật trạng thái trên giao diện
+	            select.closest('tr').querySelector('td:nth-child(9)').textContent = newStatus;
+	        } else {
+	            alert('Lỗi: ' + data.error);
+	            // Khôi phục trạng thái cũ
+	            select.value = select.dataset.originalStatus || '';
+	        }
+	    })
+	    .catch(error => {
+	        console.error('Error:', error);
+	        alert('Lỗi khi cập nhật trạng thái.');
+	        select.value = select.dataset.originalStatus || '';
+	    });
+
+	    // Lưu trạng thái gốc để khôi phục nếu lỗi
+	    select.dataset.originalStatus = newStatus;
+	}
+	
+	
+	function exportToExcel() {
+	    // Lấy bảng
+	    const table = document.getElementById("order");
+	    const rows = table.querySelectorAll("tr");
+
+	    // Tạo mảng để chứa dữ liệu
+	    const data = [];
+	    const headers = [];
+
+	    // Lấy tiêu đề từ thead
+	    const headerRow = table.querySelector("thead tr").querySelectorAll("th");
+	    headerRow.forEach((header, index) => {
+	        if (index < headerRow.length - 1) { // Bỏ cột "Hành động"
+	            headers.push(header.innerText);
+	        }
+	    });
+	    data.push(headers);
+
+	    // Lấy dữ liệu từ các hàng trong tbody
+	    rows.forEach((row, rowIndex) => {
+	        if (rowIndex === 0) return; // Bỏ qua hàng tiêu đề trong thead
+
+	        const cells = row.querySelectorAll("td");
+	        // Kiểm tra hàng trống "Không có đơn hàng nào"
+	        if (cells.length === 1 && cells[0].innerText.includes("Không có đơn hàng nào")) {
+	            console.log("Hàng trống, bỏ qua");
+	            return;
+	        }
+
+	        // Lấy dữ liệu từ các ô, bỏ cột "Hành động"
+	        const rowData = [];
+	        cells.forEach((cell, cellIndex) => {
+	            if (cellIndex < cells.length - 1) { // Bỏ cột "Hành động"
+	                // Xử lý cột Tổng tiền để loại bỏ định dạng 'đ' và dấu phẩy
+	                if (cellIndex === 7) { // Cột Tổng tiền (index 7)
+	                    rowData.push(cell.innerText.replace('đ', '').replace(/,/g, ''));
+	                } else {
+	                    rowData.push(cell.innerText);
+	                }
+	            }
+	        });
+	        data.push(rowData);
+	    });
+
+	    // Tạo workbook và worksheet
+	    const ws = XLSX.utils.aoa_to_sheet(data);
+	    const wb = XLSX.utils.book_new();
+	    XLSX.utils.book_append_sheet(wb, ws, "Danh_sach_don_hang");
+
+	    // Xuất file Excel
+	    XLSX.writeFile(wb, "Danh_sach_don_hang.xlsx");
+	    alert("File Excel đã được xuất thành công!");
+	}
+	</script>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2025 Hệ thống quản lý cửa hàng điện tử. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
